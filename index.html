@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="X PANEL digital products store">
+  <title>X PANEL STORE — Digital Store</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="loader" id="loader"><div class="loader-mark">X<span>PANEL STORE</span></div><div class="loader-track"><i></i></div><small>LOADING STORE</small></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="X PANEL STORE home">
+      <img src="assets/logo.png" alt="X PANEL STORE logo" onerror="this.style.display='none'">
+      <span>X PANEL STORE</span>
+    </a>
+    <nav class="nav">
+      <a href="#store">Store</a>
+      <a href="#store">Products</a>
+    </nav>
+    <a class="top-action" href="#store">Browse products <span>↗</span></a>
+    <div class="menu-wrap">
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div class="menu-panel hidden" id="menuPanel">
+        <a href="#store" id="menuStoreLink">Store</a>
+        <a href="#admin" id="menuAdminLink">Admin access</a>
+        <button type="button" id="menuProfileBtn" class="hidden">Admin profile</button>
+        <button type="button" id="menuLogoutBtn" class="hidden">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="store-intro reveal" id="store">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> X PANEL STORE DIGITAL STORE</p>
+        <h1>Find your<br><em>next tool.</em></h1>
+        <p class="intro-copy">Browse available products, compare package durations, and view full product information before you buy.</p>
+      </div>
+      <div class="intro-side">
+        <span class="intro-x">X</span>
+        <span class="intro-caption">SELECT · REVIEW · PURCHASE</span>
+      </div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="section-heading reveal">
+        <div><p class="eyebrow">THE COLLECTION</p><h2>Available products</h2></div>
+        <span class="item-count" id="itemCount">Loading products…</span>
+      </div>
+      <div class="product-grid" id="productGrid">
+        <div class="empty-state">Loading products…</div>
+      </div>
+    </section>
+  </main>
+
+  <section class="product-view hidden" id="productView">
+    <div class="product-view-inner">
+      <button class="back-link" id="backToStore">← Back to store</button>
+      <div id="productDetail" class="detail-layout"></div>
+    </div>
+  </section>
+
+  <section class="admin-section hidden" id="adminSection">
+    <div class="admin-wrap">
+      <button class="back-link" id="adminBack">← Back to store</button>
+      <div id="adminLoginPanel" class="login-card">
+        <p class="eyebrow">RESTRICTED AREA</p>
+        <h2>Admin login</h2>
+        <p class="muted">Sign in to manage the X PANEL STORE.</p>
+        <form id="loginForm" class="stack-form">
+          <label>Username<input id="adminUsername" autocomplete="username" required></label>
+          <label>Password
+            <div class="password-wrap"><input id="adminPassword" type="password" autocomplete="current-password" required><button type="button" id="togglePassword" class="eye-btn" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          </label>
+          <button class="primary-btn" type="submit">Sign in <span>→</span></button>
+          <p class="form-message" id="loginMessage" role="status"></p>
+        </form>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="admin-heading"><div><p class="eyebrow">CONTROL CENTER</p><h2>Store dashboard</h2></div><button class="outline-btn" id="logoutBtn">Log out</button></div>
+        <div class="admin-tabs">
+          <button class="tab-btn active" data-tab="productsTab">Products</button>
+          <button class="tab-btn" data-tab="settingsTab">Store settings</button>
+        </div>
+
+        <div id="productsTab" class="tab-panel">
+          <div class="admin-card">
+            <div class="admin-card-head"><div><p class="eyebrow">CATALOG</p><h3 id="productFormTitle">Add a product</h3></div><span class="admin-chip">ADMIN ONLY</span></div>
+            <form id="productForm" class="stack-form">
+              <input type="hidden" id="editProductId">
+              <label>Product name<input id="productName" placeholder="e.g. Dripline Epic Mode" required></label>
+              <label>Short and full description<textarea id="productDescription" rows="4" placeholder="Write the product details…" ></textarea></label>
+              <label>Product image
+                <input id="productImageFile" type="file" accept="image/*">
+                <small class="field-hint">Choose an image directly from your phone gallery. JPG, PNG or WebP.</small>
+                <input id="productImage" type="hidden">
+                <div id="productImagePreview" class="image-preview hidden"></div>
+              </label>
+              <label>Download link<input id="productDownload" type="url" placeholder="https://…"></label>
+              <label>Availability<select id="productStatus"><option value="online">Online</option><option value="offline">Offline / Maintenance</option></select></label>
+              <div class="form-actions"><button class="primary-btn" type="submit" id="saveProductBtn">Save product</button><button class="outline-btn hidden" type="button" id="cancelEditBtn">Cancel edit</button></div>
+              <p class="form-message" id="productMessage" role="status"></p>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head"><div><p class="eyebrow">PACKAGE PRICING</p><h3>Add a package</h3></div></div>
+            <form id="packageForm" class="stack-form">
+              <label>Product<select id="packageProduct" required><option value="">Choose a product</option></select></label>
+              <p class="field-hint">Set all eight durations for this product together. Enter a separate PKR and USD price for every duration.</p>
+              <div class="duration-price-list" id="durationPriceList">
+                <div class="duration-price-row" data-duration="3 Hours"><strong>3 Hours</strong><input class="duration-pkr" type="number" min="0" step="0.01" placeholder="PKR price" aria-label="3 Hours PKR price"><input class="duration-usd" type="number" min="0" step="0.01" placeholder="USD price" aria-label="3 Hours USD price"></div>
+                <div class="duration-price-row" data-duration="6 Hours"><strong>6 Hours</strong><input class="duration-pkr" type="number" min="0" step="0.01" placeholder="PKR price" aria-label="6 Hours PKR price"><input class="duration-usd" type="number" min="0" step="0.01" placeholder="USD price" aria-label="6 Hours USD price"></div>
+                <div class="duration-price-row" data-duration="12 Hours"><strong>12 Hours</strong><input class="duration-pkr" type="number" min="0" step="0.01" placeholder="PKR price" aria-label="12 Hours PKR price"><input class="duration-usd" type="number" min="0" step="0.01" placeholder="USD price" aria-label="12 Hours USD price"></div>
+                <div class="duration-price-row" data-duration="1 Day"><strong>1 Day</strong><input class="duration-pkr" type="number" min="0" step="0.01" placeholder="PKR price" aria-label="1 Day PKR price"><input class="duration-usd" type="number" min="0" step="0.01" placeholder="USD price" aria-label="1 Day USD price"></div>
+                <div class="duration-price-row" data-duration="3 Days"><strong>3 Days</strong><input class="duration-pkr" type="number" min="0" step="0.01" placeholder="PKR price" aria-label="3 Days PKR price"><input class="duration-usd" type="number" min="0" step="0.01" placeholder="USD price" aria-label="3 Days USD price"></div>
+                <div class="duration-price-row" data-duration="7 Days"><strong>7 Days</strong><input class="duration-pkr" type="number" min="0" step="0.01" placeholder="PKR price" aria-label="7 Days PKR price"><input class="duration-usd" type="number" min="0" step="0.01" placeholder="USD price" aria-label="7 Days USD price"></div>
+                <div class="duration-price-row" data-duration="15 Days"><strong>15 Days</strong><input class="duration-pkr" type="number" min="0" step="0.01" placeholder="PKR price" aria-label="15 Days PKR price"><input class="duration-usd" type="number" min="0" step="0.01" placeholder="USD price" aria-label="15 Days USD price"></div>
+                <div class="duration-price-row" data-duration="30 Days"><strong>30 Days</strong><input class="duration-pkr" type="number" min="0" step="0.01" placeholder="PKR price" aria-label="30 Days PKR price"><input class="duration-usd" type="number" min="0" step="0.01" placeholder="USD price" aria-label="30 Days USD price"></div>
+              </div>
+              <button class="primary-btn" type="submit">Save all package prices</button>
+              <p class="form-message" id="packageMessage" role="status"></p>
+            </form>
+          </div>
+          <div class="admin-card"><div class="admin-card-head"><div><p class="eyebrow">CURRENT LISTINGS</p><h3>Manage products</h3></div></div><div id="adminProductList" class="admin-product-list">Loading…</div></div>
+        </div>
+
+        <div id="settingsTab" class="tab-panel hidden">
+          <div class="admin-card">
+            <div class="admin-card-head"><div><p class="eyebrow">CONTACT</p><h3>WhatsApp number</h3></div></div>
+            <form id="settingsForm" class="stack-form">
+              <label>WhatsApp number, with country code<input id="whatsappNumber" placeholder="923001234567" inputmode="tel"></label>
+              <button class="primary-btn" type="submit">Save number</button>
+              <p class="form-message" id="settingsMessage" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="index.html"><span>X PANEL STORE</span></a>
+    <span>X PANEL STORE · © <span id="year"></span> X PANEL</span>
+    <a href="#admin" id="adminLink">Admin access</a>
+  </footer>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
