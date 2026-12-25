@@ -122,17 +122,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(112,72,232,.16),transpa
 :root[data-theme="light"] .duration-price-row .duration-name{background:#f7f6fb;color:var(--text);border-color:var(--line)}
 
 
-/* Requested X PANEL intro loader and Top Up landing screen */
-.loader-mark{position:relative;isolation:isolate;gap:0;min-height:76px;justify-content:center;overflow:hidden}
-.loader-mark .loader-xmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.72) rotate(-18deg);font:700 78px/.9 'Space Grotesk';color:rgba(167,139,250,.16);text-shadow:0 0 34px rgba(167,139,250,.45);animation:loaderXOrbit 2.2s ease-in-out infinite;z-index:-1}
-.loader-mark img{position:relative;z-index:2;width:62px;height:62px;animation:loaderLogoReveal .9s cubic-bezier(.2,.8,.2,1) both,logoFloat 2.8s ease-in-out .9s infinite}
-.loader-mark .loader-name{position:relative;z-index:1;margin-left:-17px;padding-left:23px;white-space:nowrap;clip-path:inset(0 100% 0 0);animation:loaderNameReveal 1s cubic-bezier(.2,.8,.2,1) .55s forwards;font-size:clamp(18px,4vw,27px)}
-@keyframes loaderXOrbit{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.72) rotate(-18deg)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(12deg)}}
-@keyframes loaderLogoReveal{0%{opacity:0;transform:scale(.35) rotate(-24deg);filter:blur(8px)}70%{opacity:1;transform:scale(1.12) rotate(5deg);filter:blur(0)}100%{transform:scale(1) rotate(0)}}
-@keyframes loaderNameReveal{0%{clip-path:inset(0 100% 0 0);transform:translateX(-22px);opacity:.25}100%{clip-path:inset(0 0 0 0);transform:translateX(0);opacity:1}}
-.topup-view{min-height:75vh}.topup-view-inner{max-width:1100px;margin:auto;padding:35px 28px 80px}.topup-coming-card{max-width:650px;min-height:340px;margin:25px auto;padding:48px 28px;border:1px solid rgba(167,139,250,.24);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(112,72,232,.2),transparent 65%),linear-gradient(145deg,#151321,#0d0d14);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.25)}
-.topup-coming-mark{font:700 82px/.9 'Space Grotesk';color:#c4b5fd;text-shadow:0 0 34px rgba(167,139,250,.5);margin-bottom:24px;animation:loaderXOrbit 3s ease-in-out infinite}
-.topup-coming-card .eyebrow{margin-bottom:10px}.topup-coming-card h1{font:600 clamp(28px,5vw,42px) 'Space Grotesk';margin:0 0 18px}.coming-soon-label{padding:9px 15px;border:1px solid rgba(167,139,250,.5);border-radius:999px;color:#d7caff;background:rgba(112,72,232,.14);font-size:10px;font-weight:700;letter-spacing:2px}.topup-coming-card p:last-child{color:var(--muted);font-size:13px;line-height:1.7;margin:20px 0 0}
-.reorder-hint{margin:14px 0 4px}.admin-product-row{touch-action:pan-y}.admin-product-name{min-width:0;flex:1}.drag-handle{flex:0 0 36px;width:36px;height:40px;border:1px solid rgba(167,139,250,.3);border-radius:9px;background:rgba(112,72,232,.1);color:#cbbaff;font-size:22px;line-height:1;touch-action:none;cursor:grab}.drag-handle:active{cursor:grabbing}.admin-product-row.is-dragging{opacity:.55;border-color:var(--purple);box-shadow:0 10px 28px rgba(112,72,232,.22)}
-@media(max-width:600px){.topup-view-inner{padding:25px 18px 55px}.topup-coming-card{min-height:300px;padding:35px 20px}.admin-product-row{flex-direction:row;align-items:center}.row-actions{width:auto;flex-wrap:nowrap}.admin-product-name{overflow-wrap:anywhere}}
-@media(prefers-reduced-motion:reduce){.loader-mark .loader-xmark,.loader-mark img,.loader-mark .loader-name,.topup-coming-mark{animation:none!important;clip-path:none!important}}
+/* Requested: keep the menu icon as three steady lines, never morph into an X. */
+.menu-toggle.active span:first-child,.menu-toggle.active span:nth-child(2),.menu-toggle.active span:last-child{transform:none!important;opacity:1!important}
+/* Keep the existing logo and store name in place without the floating X-like motion. */
+.loader-mark img{animation:none!important;transform:none!important}

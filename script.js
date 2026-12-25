@@ -68,6 +68,7 @@ function formatStatus(status) {
     ? '<span class="status offline">Maintenance</span>'
     : '<span class="status online">Online</span>';
 }
+const DEFAULT_DURATIONS = ["3 Hours", "6 Hours", "12 Hours", "1 Day", "3 Days", "7 Days", "15 Days", "30 Days"];
 function unpackProduct(product) {
   const raw = String(product.description || "");
   const match = raw.match(/\n?\[\[XPS_META:(.*?)\]\]\s*$/s);
@@ -92,7 +93,10 @@ function completePackages(items) {
 function typeBadge(type) {
   return type ? `<span class="type-badge">${escapeHTML(type)}</span>` : "";
 }
-function syncMenu() { /* Admin access remains available only through the footer link. */ }
+function syncMenu() {
+  const adminLink = $("menuAdminLink");
+  if (adminLink) adminLink.classList.toggle("hidden", !adminToken);
+}
 function addDurationRow(duration = "", pkr = "", usd = "", packageId = "") {
   const row = document.createElement("div");
   row.className = "duration-price-row";
@@ -109,11 +113,17 @@ function addDurationRow(duration = "", pkr = "", usd = "", packageId = "") {
 function resetDurationRows(existing = []) {
   const list = $("durationPriceList");
   list.innerHTML = "";
-  (Array.isArray(existing) ? existing : []).forEach(pkg => {
-    addDurationRow(pkg.duration || "", pkg.price_pkr ?? "", pkg.price_usd ?? "", pkg.id ?? "");
+  const byDuration = new Map((Array.isArray(existing) ? existing : []).map(pkg => [String(pkg.duration), pkg]));
+  const names = [...DEFAULT_DURATIONS];
+  for (const pkg of (Array.isArray(existing) ? existing : [])) {
+    if (pkg.duration && !names.includes(String(pkg.duration))) names.push(String(pkg.duration));
+  }
+  names.forEach(name => {
+    const pkg = byDuration.get(name);
+    addDurationRow(name, pkg?.price_pkr ?? "", pkg?.price_usd ?? "", pkg?.id ?? "");
   });
+  if (!names.length) addDurationRow();
 }
-
 async function loadPackagePrices(productId) {
   const product = products.find(p => Number(p.id) === Number(productId));
   let existing = Array.isArray(product?.packages) ? product.packages : [];
@@ -154,16 +164,12 @@ function readImageFile(file) {
     reader.readAsDataURL(file);
   });
 }
-function setView(view, updateHistory = true) {
+function setView(view) {
   $("productView").classList.toggle("hidden", view !== "product");
   $("adminSection").classList.toggle("hidden", view !== "admin");
-  $("topupView").classList.toggle("hidden", view !== "topup");
   document.querySelector("main").classList.toggle("hidden", view !== "store");
   if (view === "store") {
     history.replaceState({}, "", "index.html");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } else if (view === "topup") {
-    if (updateHistory) history.pushState({ view: "topup" }, "", "#top-up");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -242,58 +248,9 @@ function initCategoryFilters() {
     renderProductGrid();
   }));
 }
-const PRODUCT_ORDER_KEY = "xpanel_product_order";
-function getProductOrder() {
-  try { const value = JSON.parse(localStorage.getItem(PRODUCT_ORDER_KEY) || "[]"); return Array.isArray(value) ? value.map(Number) : []; }
-  catch { return []; }
-}
-function applyProductOrder(items) {
-  const order = getProductOrder();
-  return [...items].sort((a, b) => {
-    const ai = order.indexOf(Number(a.id)), bi = order.indexOf(Number(b.id));
-    if (ai < 0 && bi < 0) return 0;
-    if (ai < 0) return 1;
-    if (bi < 0) return -1;
-    return ai - bi;
-  });
-}
-function saveProductOrderFromRows(list) {
-  const ids = [...list.querySelectorAll(".admin-product-row")].map(row => Number(row.dataset.productId));
-  localStorage.setItem(PRODUCT_ORDER_KEY, JSON.stringify(ids));
-  renderProductGrid();
-}
-function enableProductDrag(list) {
-  let activeRow = null;
-  list.querySelectorAll(".drag-handle").forEach(handle => {
-    handle.addEventListener("pointerdown", event => {
-      if (event.button !== undefined && event.button !== 0) return;
-      activeRow = handle.closest(".admin-product-row");
-      if (!activeRow) return;
-      activeRow.classList.add("is-dragging");
-      handle.setPointerCapture?.(event.pointerId);
-      event.preventDefault();
-    });
-    handle.addEventListener("pointermove", event => {
-      if (!activeRow) return;
-      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".admin-product-row");
-      if (!target || target === activeRow || target.parentElement !== list) return;
-      const rect = target.getBoundingClientRect();
-      const after = event.clientY > rect.top + rect.height / 2;
-      list.insertBefore(activeRow, after ? target.nextSibling : target);
-    });
-    const finish = () => {
-      if (!activeRow) return;
-      activeRow.classList.remove("is-dragging");
-      activeRow = null;
-      saveProductOrderFromRows(list);
-    };
-    handle.addEventListener("pointerup", finish);
-    handle.addEventListener("pointercancel", finish);
-  });
-}
 function renderProductGrid() {
     const grid = $("productGrid");
-    const sorted = applyProductOrder(products).sort((a, b) => (a.status === "offline") - (b.status === "offline"));
+    const sorted = [...products].sort((a, b) => (a.status === "offline") - (b.status === "offline"));
     const visible = activeCategory === "All" ? sorted : sorted.filter(p => String(p.product_type || "").toLowerCase() === activeCategory.toLowerCase());
     $("itemCount").textContent = `${visible.length} product${visible.length === 1 ? "" : "s"}`;
     if (!visible.length) {
@@ -348,6 +305,7 @@ async function openProduct(id) {
         <div class="payment-method-wrap"><h3 class="payment-heading">Choose payment method</h3><div class="payment-methods" id="paymentMethods" role="group" aria-label="Payment method"><button type="button" class="payment-method selected" data-method="EasyPaisa"><img src="assets/easypaisa.png" alt=""> <span>EasyPaisa</span></button><button type="button" class="payment-method" data-method="JazzCash"><img src="assets/jazzcash.png" alt=""> <span>JazzCash</span></button><button type="button" class="payment-method" data-method="Binance"><img src="assets/binance.png" alt=""> <span>Binance</span></button></div></div>
         <div class="detail-actions">
           <button class="primary-btn" id="buyButton" disabled><svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg><span>Choose a package to buy</span></button>
+          <button class="download-btn" id="downloadButton" ${(p.download_url && p.status !== "offline") ? "" : "disabled"}>${p.status === "offline" ? "Maintenance" : "Download"}</button>
         </div>
         <h3 class="details-heading">Product details</h3>
         <div class="detail-description">${escapeHTML(p.description || "No additional details have been added.")}</div>
@@ -396,6 +354,10 @@ async function openProduct(id) {
         toast("WhatsApp contact is temporarily unavailable. Please try again later.");
       }
     });
+    $("downloadButton").addEventListener("click", () => {
+      if (!p.download_url || p.status === "offline") return;
+      window.open(p.download_url, "_blank", "noopener,noreferrer");
+    });
     setView("product");
     history.pushState({ view: "product", id }, "", `?product=${id}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -414,16 +376,14 @@ async function refreshAdmin() {
   await loadProducts();
   $("packageProduct").innerHTML = '<option value="">Choose a product</option>' +
     products.map(p => `<option value="${Number(p.id)}">${escapeHTML(p.name)}</option>`).join("");
-  $("adminProductList").innerHTML = products.length ? `<p class="field-hint reorder-hint">Hold the ≡ handle and drag a product to change its order.</p>` + applyProductOrder(products).map(p => `
-    <div class="admin-product-row" data-product-id="${Number(p.id)}">
-      <button type="button" class="drag-handle" aria-label="Hold and drag to reorder" title="Hold and drag">≡</button>
-      <div class="admin-product-name"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.product_type || "Type not set")} · ${escapeHTML(p.status || "online")} · ID ${Number(p.id)}</small></div>
+  $("adminProductList").innerHTML = products.length ? products.map(p => `
+    <div class="admin-product-row">
+      <div><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.product_type || "Type not set")} · ${escapeHTML(p.status || "online")} · ID ${Number(p.id)}</small></div>
       <div class="row-actions">
         <button data-edit="${Number(p.id)}">Edit</button>
         <button class="delete-btn" data-delete="${Number(p.id)}">Delete</button>
       </div>
     </div>`).join("") : '<p class="muted">No products added yet.</p>';
-  enableProductDrag($("adminProductList"));
   $("adminProductList").querySelectorAll("[data-edit]").forEach(btn =>
     btn.addEventListener("click", () => startEdit(Number(btn.dataset.edit))));
   $("adminProductList").querySelectorAll("[data-delete]").forEach(btn =>
@@ -439,6 +399,7 @@ async function startEdit(id) {
   $("productImage").value = p.image_url || "";
   $("productImageFile").value = "";
   showImagePreview(p.image_url || "");
+  $("productDownload").value = p.download_url || "";
   $("productVideo").value = p.video_url || "";
   $("productStatus").value = p.status || "online";
   $("productFormTitle").textContent = "Edit product";
@@ -548,6 +509,7 @@ function initAdmin() {
       name: nameValue,
       description: packDescription($("productDescription").value, typeValue, $("productVideo").value.trim()),
       image_url: imageValue,
+      download_url: $("productDownload").value.trim(),
       status: $("productStatus").value
     };
     try {
@@ -635,17 +597,15 @@ function initAdmin() {
   }));
 }
 function init() {
-  $("year").textContent = "2027";
+  $("year").textContent = new Date().getFullYear();
   initCategoryFilters();
-  setTimeout(() => $("loader").classList.add("done"), 1900);
+  setTimeout(() => $("loader").classList.add("done"), 4000);
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
   }), { threshold: .12 });
   document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
   $("adminLink").addEventListener("click", e => { e.preventDefault(); showAdmin(); });
   $("adminBack").addEventListener("click", () => setView("store"));
-  $("topupBack").addEventListener("click", () => setView("store"));
-  $("menuTopUpLink").addEventListener("click", e => { e.preventDefault(); $("menuPanel").classList.add("hidden"); $("menuToggle").classList.remove("active"); $("menuToggle").setAttribute("aria-expanded", "false"); setView("topup"); });
   $("backToStore").addEventListener("click", () => setView("store"));
   document.documentElement.dataset.theme = "dark";
   const menuToggle = $("menuToggle");
@@ -659,6 +619,10 @@ function init() {
   document.querySelectorAll("[data-menu-close]").forEach(link => link.addEventListener("click", () => {
     menuPanel.classList.add("hidden"); menuToggle.classList.remove("active"); menuToggle.setAttribute("aria-expanded", "false");
   }));
+  $("menuAdminLink").addEventListener("click", () => {
+    menuPanel.classList.add("hidden"); menuToggle.classList.remove("active");
+    showAdmin();
+  });
   document.addEventListener("click", e => {
     if (!$("menuWrap").contains(e.target)) {
       menuPanel.classList.add("hidden"); menuToggle.classList.remove("active"); menuToggle.setAttribute("aria-expanded", "false");
@@ -695,7 +659,6 @@ function init() {
     const p = new URLSearchParams(location.search);
     if (p.has("product")) openProduct(Number(p.get("product")));
     else if (location.hash === "#admin") showAdmin();
-    else if (location.hash === "#top-up") setView("topup", false);
     else setView("store");
   });
 }
